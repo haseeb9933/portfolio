@@ -1,0 +1,70 @@
+---
+import '../styles/industry.css';
+import '../styles/site.css';
+import '../styles/motion.css';
+import Nav from '../components/Nav.astro';
+import { profile } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  bodyClass?: string;
+  home?: boolean;
+}
+const { title, description, path, bodyClass, home = false } = Astro.props;
+const canonical = new URL(path, profile.url).href;
+const ogImage = new URL('/og.png', profile.url).href;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@400;600&display=swap"
+    />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        // No toggle: the theme follows the visitor's system setting.
+        try {
+          root.setAttribute('data-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch (e) {}
+        // "js" switches on the animated start states. If the motion script never arrives,
+        // take it off again so nothing stays hidden.
+        root.classList.add('js');
+        setTimeout(function () {
+          if (!window.__motion) root.classList.remove('js');
+        }, 4000);
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <div class="topbar" data-topbar inert>
+      <div class="wrap">
+        <Nav home={home} label="Quick navigation" />
+      </div>
+      <i class="progress" aria-hidden="true"></i>
+    </div>
+    <slot />
+    <script>
+      import '../scripts/motion.ts';
+    </script>
+  </body>
+</html>
