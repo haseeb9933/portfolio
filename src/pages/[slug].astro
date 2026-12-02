@@ -1,0 +1,203 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Fig from '../components/Fig.astro';
+import { profile, caseStudies } from '../data/site';
+
+export function getStaticPaths() {
+  return caseStudies.map((c, i) => ({ params: { slug: c.slug }, props: { index: i } }));
+}
+
+const { index } = Astro.props;
+const c = caseStudies[index];
+const count = caseStudies.length;
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+const nextIndex = (index + 1) % count;
+const next = caseStudies[nextIndex];
+const countable = (v: string) => /^~?[\d,]+(\.\d+)?$/.test(v) && parseFloat(v.replace(/[~,]/g, '')) >= 10;
+const hasInside = Boolean(c.features?.length);
+const n = (base: number) => String(base + (hasInside && base >= 3 ? 1 : 0)).padStart(2, '0');
+const nextKicker = nextIndex === 0 ? `Back to · ${pad(0)} of ${pad(count - 1)}` : `Next · ${pad(nextIndex)} of ${pad(count - 1)}`;
+---
+
+<Base title={`${c.name} · Case study · ${profile.name}`} description={c.description} path={`/${c.slug}/`} bodyClass="cs-page">
+  <div class="page-grid" aria-hidden="true"></div>
+  <div class="wrap">
+    <Nav />
+
+    <a href="/#work" class="back">
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
+        ><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg
+      >
+      All case studies
+    </a>
+
+    <main>
+      <header class="cs-head">
+        <span class="eyebrow">Case study {pad(index)} of {pad(count - 1)} · {c.org} · {c.year}</span>
+        <h1 style={`view-transition-name:case-${c.slug}`}>{c.name}</h1>
+        <p class="tagline">{c.tagline}</p>
+        {
+          c.link && (
+            <div class="actions">
+              <a href={c.link.href} target="_blank" rel="noopener" class="btn btn-secondary">
+                {c.link.label}
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 7h10v10" />
+                  <path d="M7 17 17 7" />
+                </svg>
+              </a>
+            </div>
+          )
+        }
+      </header>
+
+      {
+        c.shot && (
+          <figure class="blueprint cs-shot" data-anim>
+            <img src={c.shot.src} alt={c.shot.alt} width={c.shot.width} height={c.shot.height} />
+            <figcaption>{c.shot.caption}</figcaption>
+            <i class="corner tl" /><i class="corner tr" /><i class="corner bl" /><i class="corner br" />
+          </figure>
+        )
+      }
+
+      <section class="cs-section" aria-labelledby="s-problem" data-anim>
+        <div class="label"><h2 id="s-problem">01 · Problem</h2></div>
+        <div class="body"><p class="statement">{c.problem}</p></div>
+      </section>
+
+      <section class="cs-section" aria-labelledby="s-built" data-anim>
+        <div class="label"><h2 id="s-built">02 · What I built</h2></div>
+        <div class="body"><p class="prose">{c.built}</p></div>
+      </section>
+
+      <Fig figure={c.figure} />
+
+      {
+        c.features && (
+          <section class="cs-section" aria-labelledby="s-inside" data-anim>
+            <div class="label">
+              <h2 id="s-inside">03 · What is inside</h2>
+            </div>
+            <ul class="body flush features" data-stagger="70">
+              {c.features.map((f, i) => (
+                <li data-anim>
+                  <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{f.title}</h3>
+                  <p>{f.text}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {c.connections && <Fig figure={c.connections} />}
+
+      <section class="cs-section" aria-labelledby="s-hard" data-anim>
+        <div class="label"><h2 id="s-hard">{n(3)} · One hard problem</h2></div>
+        <div class="body">
+          <h3>{c.hard.title}</h3>
+          <p class="prose">{c.hard.text}</p>
+          {
+            c.hard.extra === 'states' && (
+              <div class="states" role="list" aria-label="Assertion states" data-anim="fade">
+                <div role="listitem" style="--i:0">
+                  <span class="tag tag-accent">Pass</span>
+                  <p>Graded</p>
+                </div>
+                <div role="listitem" style="--i:1">
+                  <span class="tag tag-outline">Fail</span>
+                  <p>Graded</p>
+                </div>
+                <div role="listitem" style="--i:2">
+                  <span class="tag tag-neutral">Unknown</span>
+                  <p>Graded</p>
+                </div>
+                <div role="listitem" style="--i:3">
+                  <span class="tag tag-dashed">Not recorded</span>
+                  <p>Never graded. Never reported as working.</p>
+                </div>
+              </div>
+            )
+          }
+          {
+            c.hard.extra === 'bars' && (
+              <div
+                class="bars"
+                data-anim="fade"
+                role="img"
+                aria-label="Query time for one large client: 163 seconds before, 1.8 seconds after SQL rollup tables"
+              >
+                <span class="bars-title">One large client's query</span>
+                <div class="row">
+                  <span class="k">Before</span>
+                  <span class="track">
+                    <i style="width:100%" />
+                  </span>
+                  <span class="v">163 s</span>
+                </div>
+                <div class="row after">
+                  <span class="k">After</span>
+                  <span class="track">
+                    <i style="width:1.1%" />
+                  </span>
+                  <span class="v">1.8 s</span>
+                </div>
+              </div>
+            )
+          }
+        </div>
+      </section>
+
+      {c.hard.figure && <Fig figure={c.hard.figure} />}
+
+      <section class="cs-section" aria-labelledby="s-results" data-anim>
+        <div class="label"><h2 id="s-results">{n(4)} · Results</h2></div>
+        <dl class="body flush results" data-stagger="110">
+          {
+            c.results.map((r) => (
+              <div data-anim>
+                <dt data-count={countable(r.big) ? '' : undefined}>{r.big}</dt>
+                <dd>{r.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="cs-section" aria-labelledby="s-stack" data-anim>
+        <div class="label"><h2 id="s-stack">{n(5)} · Stack</h2></div>
+        <ul class="body tags">
+          {c.stack.map((t) => <li class="tag tag-neutral">{t}</li>)}
+        </ul>
+      </section>
+    </main>
+
+    <nav class="cs-next" aria-label="More case studies" data-stagger="120">
+      <a href="/#contact" class="card blueprint cs-next-card" data-anim>
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <span class="kicker">Contact</span>
+        <span class="title">Ask me about {c.name}</span>
+        <span class="desc">{profile.email}</span>
+      </a>
+      <a href={`/${next.slug}/`} class="card blueprint cs-next-card" data-anim>
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <span class="kicker">{nextKicker}</span>
+        <span class="title">
+          {next.name}
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg
+          >
+        </span>
+        <span class="desc">{next.tagline}</span>
+      </a>
+    </nav>
+
+    <footer class="site-footer">
+      <span>{profile.footer}</span>
+      <a href="/">Home</a>
+    </footer>
+  </div>
+</Base>

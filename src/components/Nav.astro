@@ -1,0 +1,32 @@
+---
+interface Props {
+  home?: boolean;
+  label?: string;
+}
+const { home = false, label = 'Primary' } = Astro.props;
+const base = home ? '' : '/';
+const links = [
+  { id: 'work', text: 'Work' },
+  { id: 'projects', text: 'Projects' },
+  { id: 'experience', text: 'Experience' },
+  { id: 'stack', text: 'Stack' },
+  { id: 'contact', text: 'Contact' },
+];
+---
+
+<nav class="nav site-nav" aria-label={label}>
+  <a href={home ? '#top' : '/'} class="nav-brand">Haseeb Tariq</a>
+  <div class="nav-links">
+    {
+      links.map((l) => (
+        <a
+          href={`${base}#${l.id}`}
+          data-spy={home ? l.id : undefined}
+          aria-current={!home && l.id === 'work' ? 'page' : undefined}
+        >
+          {l.text}
+        </a>
+      ))
+    }
+  </div>
+</nav>

@@ -1,0 +1,41 @@
+---
+import type { Figure } from '../data/site';
+
+interface Props {
+  figure: Figure;
+}
+const { figure } = Astro.props;
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+---
+
+<figure class="blueprint cs-fig" data-anim>
+  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+  <div class="fig-head">
+    <span class="fig-title">{figure.title}</span>
+    {figure.kind === 'pipeline' && figure.note && <span class="fig-note">{figure.note}</span>}
+  </div>
+  {
+    figure.kind === 'pipeline' ? (
+      <ol class="pipeline" style={figure.step ? `--step:${figure.step}` : undefined}>
+        {figure.items.map((it, i) => (
+          <li class={it.gate ? 'gate' : undefined} style={`--i:${i}`}>
+            <span class="num">{it.label ? `${pad(i)} · ${it.label}` : pad(i)}</span>
+            <strong>{it.title}</strong>
+            <span class="text">{it.text}</span>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <ul class="coverage">
+        {figure.items.map((it, i) => (
+          <li style={`--i:${i}`}>
+            <span class="num">{pad(i)}</span>
+            <strong>{typeof it === 'string' ? it : it.title}</strong>
+            {typeof it !== 'string' && <span class="text">{it.text}</span>}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {figure.kind === 'pipeline' && figure.caption && <figcaption>{figure.caption}</figcaption>}
+</figure>
