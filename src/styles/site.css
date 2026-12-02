@@ -570,7 +570,8 @@ a.scroll-cue:hover { color: #b5d9fd; }
 /* ---------- one spacing rhythm for every home section ----------
    Each section has the same space above and below it, the same gap from its rule to its
    heading, and the same gap from its heading to its content. */
-:root { --section-space: clamp(44px, 6vw, 76px); }
+/* half the gap between two sections: each section carries this above and below */
+:root { --section-space: clamp(26px, 3.4vw, 44px); }
 main > .section { padding: var(--section-space) 0; }
 main > .section .rule,
 #contact .rule { margin: 12px 0 28px; }
